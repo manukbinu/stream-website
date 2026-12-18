@@ -44,7 +44,9 @@ const nextConfig: NextConfig = {
     ]
   },
   async headers() {
-    return [{ source: '/:path*', headers: securityHeaders }]
+    // NOINDEX=true (a preview copy of the site): also tell search engines to skip files such as images.
+    const noindex = process.env.NOINDEX === 'true' ? [{ key: 'X-Robots-Tag', value: 'noindex, nofollow' }] : []
+    return [{ source: '/:path*', headers: [...securityHeaders, ...noindex] }]
   },
   webpack: (webpackConfig) => {
     webpackConfig.resolve.extensionAlias = {

@@ -7,7 +7,7 @@ The scripts are in the `deploy/` folder:
 | Script | Where it runs | What it does |
 | --- | --- | --- |
 | `setup-server.sh` | server, as root, once | Installs Node.js 26, PostgreSQL, Nginx and the firewall, creates the database and the settings file, schedules backups |
-| `set-domain.sh` | server, as root | Points the site at its web address(es) and turns on HTTPS |
+| `set-domain.sh` | server, as root | Points the site at its web address(es) and turns on HTTPS. `--preview` keeps a preview address out of search engines |
 | `deploy.sh` | your computer | Checks the code, uploads it, builds on the server and switches over. `--seed` the first time, `--rollback` to go back |
 | `release.sh` | server (called by `deploy.sh`) | The build-and-switch step |
 | `backup.sh` | server, daily at 03:15 | Database every day (kept 14 days), uploads every Sunday (kept 4 weeks) |
@@ -38,7 +38,7 @@ Hostinger's Web and Cloud hosting plans can run Node.js apps, but they don't sui
 
 ## 3. Prepare the server (once)
 
-From the project folder on your Mac, run the two commands below. Give the address the site will use. To show the owner a preview before replacing the old site, use a preview address instead, such as `new.streamdgroup.com` (see section 7).
+From the project folder on your Mac, run the two commands below. Give the address the site will use. To show the owner a preview before replacing the old site, use a preview address with `--preview` instead, such as `setup-server.sh --preview new.streamdgroup.com` (see section 7).
 
 ```bash
 scp -r deploy root@SERVER_IP:/root/stream-holding-deploy
@@ -127,12 +127,46 @@ Certificates renew automatically. Visitors to `www.streamdgroup.com` are sent to
 
 ## 7. Optional: a preview address first
 
-To let the owner try the hosted site before it replaces the current one:
+To let the owner try the hosted site before it replaces the current one, run it first at a preview address such as `new.streamdgroup.com`.
 
-1. In section 3, run `setup-server.sh new.streamdgroup.com`.
-2. Deploy with `--seed` as in section 5.
-3. Add an A record for `new` pointing to `SERVER_IP`, then run `set-domain.sh new.streamdgroup.com`. The owner can now use https://new.streamdgroup.com and its admin portal. Anything he changes is kept.
-4. To go live, point `@` and `www` to `SERVER_IP` and run `set-domain.sh streamdgroup.com www.streamdgroup.com`. Because the site's address changed, deploy once more from your Mac: `SSH_TARGET=stream@SERVER_IP ./deploy/deploy.sh`.
+The preview is kept out of search engines. Its HTTPS certificate is listed in public certificate logs, which search engines read, so they could otherwise find and index an unfinished copy. With `--preview`:
+
+- `robots.txt` asks them to stay away;
+- every page carries a "noindex" tag;
+- every file is sent with the same instruction.
+
+Going live without `--preview` lets them back in.
+
+1. **Prepare the server** (section 3) with the preview address:
+
+   ```bash
+   ssh -t root@SERVER_IP "bash /root/stream-holding-deploy/setup-server.sh --preview new.streamdgroup.com"
+   ```
+
+2. **Fill in the settings and deploy** with `--seed` (sections 4 and 5).
+3. **Turn on HTTPS for the preview.** At SiteGround, add an A record for `new` pointing to `SERVER_IP`. Then run:
+
+   ```bash
+   ssh -t root@SERVER_IP "bash /var/www/stream-holding/current/deploy/set-domain.sh --preview new.streamdgroup.com"
+   ```
+
+   The owner can now use https://new.streamdgroup.com and its admin portal. Anything he changes is kept when the site goes live.
+4. **Go live** when he approves:
+   1. At SiteGround, point the `@` and `www` A records to `SERVER_IP` (section 6).
+   2. Run the same script with the main addresses and without `--preview`:
+
+      ```bash
+      ssh -t root@SERVER_IP "bash /var/www/stream-holding/current/deploy/set-domain.sh streamdgroup.com www.streamdgroup.com"
+      ```
+
+   3. Deploy once more from your Mac, because the address and the search setting are built into the site:
+
+      ```bash
+      SSH_TARGET=stream@SERVER_IP ./deploy/deploy.sh
+      ```
+
+   4. Clean up the preview: delete the `new` record at SiteGround, and its certificate (the script prints the command, `certbot delete --cert-name new.streamdgroup.com`).
+   5. Open https://streamdgroup.com/robots.txt. It should allow search engines and list the sitemap.
 
 ## 8. Sending email (contact alerts and password resets)
 

@@ -3,6 +3,7 @@
 # Run it once, as root, from the folder this file is in. Give the web address(es) the site will use:
 #
 #   bash setup-server.sh streamdgroup.com www.streamdgroup.com
+#   bash setup-server.sh --preview new.streamdgroup.com      a preview copy, kept out of search engines
 #
 # It installs Node.js, PostgreSQL and Nginx, creates the "stream" user that runs and deploys the site,
 # creates the database and the settings file, and turns on the firewall, daily backups and automatic
@@ -18,9 +19,14 @@ DB_NAME=stream_holding
 DB_USER=stream
 NODE_MAJOR=26 # the Node.js LTS line the site was built and tested on
 HERE=$(cd "$(dirname "$0")" && pwd)
+PREVIEW=0
+if [[ "${1:-}" == "--preview" ]]; then
+  PREVIEW=1
+  shift
+fi
 
 if [[ $# -lt 1 ]]; then
-  echo "Usage: bash setup-server.sh <domain> [more domains]   for example: bash setup-server.sh streamdgroup.com www.streamdgroup.com"
+  echo "Usage: bash setup-server.sh [--preview] <domain> [more domains]   for example: bash setup-server.sh streamdgroup.com www.streamdgroup.com"
   exit 1
 fi
 if [[ $EUID -ne 0 ]]; then
@@ -133,6 +139,8 @@ if [[ ! -f "$ENV_FILE" ]]; then
   fi
 
   step "Writing the settings file $ENV_FILE"
+  NOINDEX_VALUE=""
+  if [[ $PREVIEW == 1 ]]; then NOINDEX_VALUE=true; fi
   umask 077
   cat >"$ENV_FILE" <<EOF
 # Stream Holding website settings on this server. Keep this file private.
@@ -141,6 +149,8 @@ PAYLOAD_SECRET=$(openssl rand -hex 32)
 PREVIEW_SECRET=$(openssl rand -hex 32)
 NEXT_PUBLIC_SERVER_URL=https://$PRIMARY
 MEDIA_DIR=$APP_DIR/shared/media
+# true on a preview address: keeps the site out of search engines. set-domain.sh sets and clears it.
+NOINDEX=$NOINDEX_VALUE
 
 # First owner account. Fill both in, deploy once with --seed, then delete these two lines.
 SEED_OWNER_EMAIL=
@@ -212,5 +222,5 @@ Next steps (details in docs/DEPLOY_HOSTINGER.md):
       SSH_TARGET=$APP_USER@<server address> ./deploy/deploy.sh --seed
 
  3. Point the domain to this server, then turn on HTTPS:
-      bash $APP_DIR/current/deploy/set-domain.sh ${DOMAINS[*]}
+      bash $APP_DIR/current/deploy/set-domain.sh $([[ $PREVIEW == 1 ]] && echo "--preview ")${DOMAINS[*]}
 EOF

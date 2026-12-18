@@ -91,6 +91,7 @@ deploy/                Hostinger VPS setup, deploy, rollback and backup scripts
 | `MEDIA_DIR` | on a server | Folder for uploads when S3 is not used. Default `./media`. On the Hostinger server it is `/var/www/stream-holding/shared/media`, outside the code, so deploys never touch it |
 | `SEED_OWNER_EMAIL`, `SEED_OWNER_PASSWORD` | for the seed | First owner account. Remove from production after the first run |
 | `S3_BUCKET`, `S3_REGION`, `S3_ENDPOINT`, `S3_ACCESS_KEY_ID`, `S3_SECRET_ACCESS_KEY` | production | Media storage. Leave `S3_BUCKET` empty to store uploads in `./media`. `S3_ENDPOINT` is for non-AWS providers such as Cloudflare R2 or DigitalOcean Spaces |
+| `NOINDEX` | on a preview | `true` keeps the site out of search engines: robots.txt blocks everything, pages carry a noindex tag, files a noindex header. On the Hostinger server, `set-domain.sh --preview` sets it and going live clears it. Needs a rebuild to take effect |
 | `S3_CLIENT_UPLOADS` | on Vercel | `true` sends uploads straight from the browser to the bucket. Needed where the host caps request size. Add the site's address to the bucket's CORS rules |
 | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `EMAIL_FROM` | production | Contact form alerts and password reset emails. The live site sends through Resend: `smtp.resend.com`, port 465, user `resend`, the API key as password (see docs/DEPLOY_HOSTINGER.md, section 8). Unencrypted connections are refused |
 | `CONTACT_ALERT_EMAIL` | optional | Alert address used when Site settings has none |

@@ -7,6 +7,7 @@ import { PreviewBar } from '@/components/PreviewBar'
 import { SiteHeader } from '@/components/SiteHeader'
 import { asMedia, isPreview, loadGlobal, loadList, siteURL } from '@/lib/data'
 import { mediaSrc } from '@/lib/media'
+import { hiddenFromSearch } from '@/lib/site'
 import './styles.css'
 
 // Pages are cached and refreshed when content is published (see src/hooks/revalidate.ts).
@@ -31,6 +32,7 @@ export async function generateMetadata(): Promise<Metadata> {
       images: share?.url ? [{ url: share.url, width: share.width ?? undefined, height: share.height ?? undefined }] : undefined,
     },
     icons: { icon: '/brand/icon.png' },
+    robots: hiddenFromSearch() ? { index: false, follow: false } : undefined,
   }
 }
 

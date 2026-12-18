@@ -2,10 +2,11 @@
 # Sets the web address(es) the site answers on and turns on HTTPS for them (Let's Encrypt).
 # Run as root on the server, after the domain's DNS points to this server:
 #
-#   bash set-domain.sh streamdgroup.com www.streamdgroup.com
+#   bash set-domain.sh --preview new.streamdgroup.com             a preview copy, kept out of search engines
+#   bash set-domain.sh streamdgroup.com www.streamdgroup.com      going live: search engines welcome
 #
-# Use it first for a preview address (for example new.streamdgroup.com) and again to go live.
-# If the main address changes, deploy again from your computer afterwards: the address is built into the site.
+# If the address or the preview setting changes, deploy again from your computer afterwards:
+# both are built into the site.
 set -euo pipefail
 
 APP=stream-holding
@@ -13,9 +14,14 @@ APP_DIR=/var/www/$APP
 HERE=$(cd "$(dirname "$0")" && pwd)
 SITE="/etc/nginx/sites-available/$APP"
 ENV_FILE="$APP_DIR/shared/.env"
+PREVIEW=0
+if [[ "${1:-}" == "--preview" ]]; then
+  PREVIEW=1
+  shift
+fi
 
 if [[ $# -lt 1 ]]; then
-  echo "Usage: bash set-domain.sh <domain> [more domains]"
+  echo "Usage: bash set-domain.sh [--preview] <domain> [more domains]"
   exit 1
 fi
 if [[ $EUID -ne 0 ]]; then
@@ -61,12 +67,33 @@ certbot --nginx "${args[@]}" --redirect
 
 old=$(sed -n 's/^NEXT_PUBLIC_SERVER_URL=//p' "$ENV_FILE" | head -n 1)
 new="https://$PRIMARY"
-if [[ "$old" != "$new" ]]; then
-  sed -i "s|^NEXT_PUBLIC_SERVER_URL=.*|NEXT_PUBLIC_SERVER_URL=$new|" "$ENV_FILE"
-  echo
-  echo "The site's address changed from ${old:-nothing} to $new."
-  echo "Deploy again from your computer so the site uses it:  SSH_TARGET=stream@<server> ./deploy/deploy.sh"
+sed -i "s|^NEXT_PUBLIC_SERVER_URL=.*|NEXT_PUBLIC_SERVER_URL=$new|" "$ENV_FILE"
+
+old_noindex=$(sed -n 's/^NOINDEX=//p' "$ENV_FILE" | head -n 1)
+new_noindex=""
+if [[ $PREVIEW == 1 ]]; then new_noindex=true; fi
+if grep -q '^NOINDEX=' "$ENV_FILE"; then
+  sed -i "s|^NOINDEX=.*|NOINDEX=$new_noindex|" "$ENV_FILE"
 else
+  echo "NOINDEX=$new_noindex" >>"$ENV_FILE"
+fi
+
+echo
+echo "HTTPS is on for ${DOMAINS[*]}."
+if [[ $PREVIEW == 1 ]]; then
+  echo "This is a preview: search engines are asked to stay away."
+else
+  echo "Search engines are welcome."
+fi
+if [[ "$old" != "$new" || "$old_noindex" != "$new_noindex" ]]; then
   echo
-  echo "HTTPS is on for ${DOMAINS[*]}. Visit $new"
+  echo "Deploy again from your computer so the site picks this up:  SSH_TARGET=stream@<server> ./deploy/deploy.sh"
+fi
+if [[ "$old" != "$new" && -n "$old" ]]; then
+  old_host=${old#https://}
+  if [[ -d "/etc/letsencrypt/live/$old_host" ]]; then
+    echo
+    echo "The old address $old_host is no longer used. Delete its DNS record at SiteGround, and its certificate:"
+    echo "  certbot delete --cert-name $old_host"
+  fi
 fi
