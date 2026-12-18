@@ -1,0 +1,19 @@
+# Optional: a local PostgreSQL that matches production.
+#   docker compose up -d
+#   DATABASE_URL=postgres://stream:stream@localhost:5432/stream_holding npm run payload migrate
+#   DATABASE_URL=postgres://stream:stream@localhost:5432/stream_holding npm run seed
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: stream
+      POSTGRES_PASSWORD: stream
+      POSTGRES_DB: stream_holding
+    ports:
+      - '127.0.0.1:5432:5432'
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+
+volumes:
+  pgdata:

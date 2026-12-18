@@ -1,0 +1,30 @@
+# Runs the Stream Holding website (Next.js and the Payload admin portal) on 127.0.0.1:3000.
+# Nginx forwards visitors to it. Installed by setup-server.sh.
+#
+#   sudo systemctl status stream-holding     is it running?
+#   journalctl -u stream-holding -f          follow the logs
+
+[Unit]
+Description=Stream Holding website and admin portal
+After=network-online.target postgresql.service
+Wants=network-online.target postgresql.service
+
+[Service]
+Type=simple
+User=stream
+Group=stream
+WorkingDirectory=/var/www/stream-holding/current
+Environment=NODE_ENV=production
+Environment=NODE_OPTIONS=--no-deprecation
+Environment=NEXT_TELEMETRY_DISABLED=1
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3000
+Restart=always
+RestartSec=5
+TimeoutStopSec=20
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=full
+LimitNOFILE=65536
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,49 @@
+'use client'
+
+import React, { useState } from 'react'
+
+import { PlayIcon } from './Icons'
+
+type Props = {
+  title?: string | null
+  videoUrl?: string | null
+  videoType?: string | null
+  posterUrl?: string | null
+  posterAlt?: string | null
+}
+
+/** The featured company film: a poster with a play button that turns into the video player. */
+export const FeaturedFilm = ({ title, videoUrl, videoType, posterUrl, posterAlt }: Props) => {
+  const [playing, setPlaying] = useState(false)
+
+  if (playing && videoUrl) {
+    return (
+      <div className="feature-main">
+        <video controls autoPlay playsInline poster={posterUrl || undefined} aria-label={title || 'Company film'}>
+          <source src={videoUrl} type={videoType || undefined} />
+        </video>
+      </div>
+    )
+  }
+
+  return (
+    <div className="feature-main">
+      {posterUrl ? (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={posterUrl} alt={posterAlt || ''} />
+      ) : null}
+      {videoUrl ? (
+        <button type="button" className="feature-play" onClick={() => setPlaying(true)} aria-label={`Play ${title || 'the company film'}`}>
+          <PlayIcon size={30} />
+        </button>
+      ) : null}
+      <div className="feature-caption">
+        <div>
+          <small>Featured</small>
+          <strong>{title || 'Company film'}</strong>
+        </div>
+        {videoUrl ? null : <span className="feature-soon">Film coming soon</span>}
+      </div>
+    </div>
+  )
+}
