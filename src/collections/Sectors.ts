@@ -11,7 +11,7 @@ export const Sectors: CollectionConfig = {
     group: 'Content',
     useAsTitle: 'name',
     defaultColumns: ['name', 'order', '_status'],
-    description: 'The business sectors shown on the Portfolio page.',
+    description: 'The business sectors shown on the Sectors page.',
   },
   defaultSort: 'order',
   access: { read: publishedOrSignedIn, create: canEdit, update: canEdit, delete: ownerOnly },

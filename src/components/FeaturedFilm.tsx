@@ -5,7 +5,11 @@ import React, { useState } from 'react'
 import { PlayIcon } from './Icons'
 
 type Props = {
+  /** Small line above the title. */
+  label?: string | null
   title?: string | null
+  /** Shown while there is no film yet. */
+  comingSoon?: string | null
   videoUrl?: string | null
   videoType?: string | null
   posterUrl?: string | null
@@ -13,7 +17,7 @@ type Props = {
 }
 
 /** The featured company film: a poster with a play button that turns into the video player. */
-export const FeaturedFilm = ({ title, videoUrl, videoType, posterUrl, posterAlt }: Props) => {
+export const FeaturedFilm = ({ label, title, comingSoon, videoUrl, videoType, posterUrl, posterAlt }: Props) => {
   const [playing, setPlaying] = useState(false)
 
   if (playing && videoUrl) {
@@ -39,10 +43,10 @@ export const FeaturedFilm = ({ title, videoUrl, videoType, posterUrl, posterAlt 
       ) : null}
       <div className="feature-caption">
         <div>
-          <small>Featured</small>
+          {label ? <small>{label}</small> : null}
           <strong>{title || 'Company film'}</strong>
         </div>
-        {videoUrl ? null : <span className="feature-soon">Film coming soon</span>}
+        {!videoUrl && comingSoon ? <span className="feature-soon">{comingSoon}</span> : null}
       </div>
     </div>
   )

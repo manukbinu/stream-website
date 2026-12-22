@@ -1,6 +1,7 @@
 import React from 'react'
 import Link from 'next/link'
 
+import { currentHref } from '@/lib/links'
 import type { Navigation, Office } from '@/payload-types'
 
 const isExternal = (href: string) => /^https?:\/\//i.test(href)
@@ -29,7 +30,7 @@ export const Footer = ({ nav, offices, siteName }: { nav: Navigation; offices: O
             <ul>
               {(g.links ?? []).map((l) => (
                 <li key={l.id ?? l.href}>
-                  <FooterLink href={l.href} label={l.label} />
+                  <FooterLink href={currentHref(l.href)} label={l.label} />
                 </li>
               ))}
             </ul>
@@ -37,7 +38,7 @@ export const Footer = ({ nav, offices, siteName }: { nav: Navigation; offices: O
         ))}
         {head ? (
           <div className="footer-col">
-            <p className="footer-title">Contact</p>
+            {nav.contactTitle ? <p className="footer-title">{nav.contactTitle}</p> : null}
             <ul>
               {head.phone ? (
                 <li>
@@ -49,9 +50,11 @@ export const Footer = ({ nav, offices, siteName }: { nav: Navigation; offices: O
                   <a href={`mailto:${head.email}`}>{head.email}</a>
                 </li>
               ) : null}
-              <li>
-                <Link href="/contact#offices">All offices</Link>
-              </li>
+              {nav.officesLink ? (
+                <li>
+                  <Link href="/contact#offices">{nav.officesLink}</Link>
+                </li>
+              ) : null}
             </ul>
           </div>
         ) : null}
@@ -61,7 +64,7 @@ export const Footer = ({ nav, offices, siteName }: { nav: Navigation; offices: O
           © {new Date().getFullYear()} {nav.copyright || `${siteName}. All rights reserved.`}
         </p>
         <p>
-          <Link href="/privacy">Privacy policy</Link>
+          <Link href="/privacy">{nav.privacyLink || 'Privacy policy'}</Link>
           <span aria-hidden="true"> · </span>
           Earth imagery: NASA Earth Observatory
         </p>

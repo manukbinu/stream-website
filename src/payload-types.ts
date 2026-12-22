@@ -99,6 +99,7 @@ export interface Config {
     hero: Hero;
     homeFacts: HomeFact;
     aboutPage: AboutPage;
+    sectorsPage: SectorsPage;
     portfolioPage: PortfolioPage;
     mediaPage: MediaPage;
     contactPage: ContactPage;
@@ -110,6 +111,7 @@ export interface Config {
     hero: HeroSelect<false> | HeroSelect<true>;
     homeFacts: HomeFactsSelect<false> | HomeFactsSelect<true>;
     aboutPage: AboutPageSelect<false> | AboutPageSelect<true>;
+    sectorsPage: SectorsPageSelect<false> | SectorsPageSelect<true>;
     portfolioPage: PortfolioPageSelect<false> | PortfolioPageSelect<true>;
     mediaPage: MediaPageSelect<false> | MediaPageSelect<true>;
     contactPage: ContactPageSelect<false> | ContactPageSelect<true>;
@@ -239,7 +241,7 @@ export interface Media {
   };
 }
 /**
- * The business sectors shown on the Portfolio page.
+ * The business sectors shown on the Sectors page.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "sectors".
@@ -655,6 +657,15 @@ export interface Hero {
      */
     href?: string | null;
   };
+  textStyles?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -680,6 +691,15 @@ export interface HomeFact {
         label: string;
         id?: string | null;
       }[]
+    | null;
+  textStyles?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
     | null;
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
@@ -716,23 +736,103 @@ export interface AboutPage {
         id?: string | null;
       }[]
     | null;
+  backdrop?: {
+    /**
+     * Best at least 1600 pixels wide. Remove it to go back to the original background.
+     */
+    photo?: (number | null) | Media;
+    /**
+     * 0% shows the photo fully; 95% almost hides it. Around 85% keeps the text easy to read on most photos.
+     */
+    fade?: number | null;
+    area?: ('page' | 'top') | null;
+    look?: ('theme' | 'dark') | null;
+    /**
+     * Instead of a photo. A light colour shows in the light theme only. A dark colour shows in both themes, with white text.
+     */
+    colour?: string | null;
+  };
+  textStyles?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  search?: {
+    /**
+     * When empty: “About us”.
+     */
+    title?: string | null;
+    /**
+     * One or two sentences. When empty, the website writes one.
+     */
+    description?: string | null;
+  };
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
 }
 /**
- * Sectors and companies are edited under Content.
+ * The sectors themselves are edited under Content, Sectors.
+ *
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sectorsPage".
+ */
+export interface SectorsPage {
+  id: number;
+  eyebrow?: string | null;
+  headline: string;
+  text?: string | null;
+  backdrop?: {
+    /**
+     * Best at least 1600 pixels wide. Remove it to go back to the original background.
+     */
+    photo?: (number | null) | Media;
+    /**
+     * 0% shows the photo fully; 95% almost hides it. Around 85% keeps the text easy to read on most photos.
+     */
+    fade?: number | null;
+    area?: ('page' | 'top') | null;
+    look?: ('theme' | 'dark') | null;
+    /**
+     * Instead of a photo. A light colour shows in the light theme only. A dark colour shows in both themes, with white text.
+     */
+    colour?: string | null;
+  };
+  textStyles?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  search?: {
+    /**
+     * When empty: “Sectors”.
+     */
+    title?: string | null;
+    /**
+     * One or two sentences. When empty, the website writes one.
+     */
+    description?: string | null;
+  };
+  _status?: ('draft' | 'published') | null;
+  updatedAt?: string | null;
+  createdAt?: string | null;
+}
+/**
+ * The companies themselves are edited under Content, Portfolio companies and partners.
  *
  * This interface was referenced by `Config`'s JSON-Schema
  * via the `definition` "portfolioPage".
  */
 export interface PortfolioPage {
   id: number;
-  sectors?: {
-    eyebrow?: string | null;
-    headline?: string | null;
-    text?: string | null;
-  };
   portfolio?: {
     eyebrow?: string | null;
     headline?: string | null;
@@ -747,6 +847,43 @@ export interface PortfolioPage {
        */
       href?: string | null;
     };
+  };
+  groupWord?: string | null;
+  partnerWord?: string | null;
+  backdrop?: {
+    /**
+     * Best at least 1600 pixels wide. Remove it to go back to the original background.
+     */
+    photo?: (number | null) | Media;
+    /**
+     * 0% shows the photo fully; 95% almost hides it. Around 85% keeps the text easy to read on most photos.
+     */
+    fade?: number | null;
+    area?: ('page' | 'top') | null;
+    look?: ('theme' | 'dark') | null;
+    /**
+     * Instead of a photo. A light colour shows in the light theme only. A dark colour shows in both themes, with white text.
+     */
+    colour?: string | null;
+  };
+  textStyles?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  search?: {
+    /**
+     * When empty: “Portfolio”.
+     */
+    title?: string | null;
+    /**
+     * One or two sentences. When empty, the website writes one.
+     */
+    description?: string | null;
   };
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
@@ -764,11 +901,49 @@ export interface MediaPage {
   headline: string;
   featuredVideo?: (number | null) | Media;
   /**
-   * Shown before the video plays, or on its own when there is no video.
+   * Shown before the film plays, or on its own when there is no film.
    */
   featuredPoster?: (number | null) | Media;
+  featuredLabel?: string | null;
   featuredTitle?: string | null;
+  comingSoon?: string | null;
   galleryTitle?: string | null;
+  emptyGallery?: string | null;
+  backdrop?: {
+    /**
+     * Best at least 1600 pixels wide. Remove it to go back to the original background.
+     */
+    photo?: (number | null) | Media;
+    /**
+     * 0% shows the photo fully; 95% almost hides it. Around 85% keeps the text easy to read on most photos.
+     */
+    fade?: number | null;
+    area?: ('page' | 'top') | null;
+    look?: ('theme' | 'dark') | null;
+    /**
+     * Instead of a photo. A light colour shows in the light theme only. A dark colour shows in both themes, with white text.
+     */
+    colour?: string | null;
+  };
+  textStyles?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  search?: {
+    /**
+     * When empty: “Media”.
+     */
+    title?: string | null;
+    /**
+     * One or two sentences. When empty, the website writes one.
+     */
+    description?: string | null;
+  };
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -783,12 +958,58 @@ export interface ContactPage {
   id: number;
   eyebrow?: string | null;
   headline: string;
+  timeNote?: string | null;
   formTitle?: string | null;
+  formWords?: {
+    name?: string | null;
+    email?: string | null;
+    phone?: string | null;
+    subject?: string | null;
+    message?: string | null;
+    optional?: string | null;
+    button?: string | null;
+    sending?: string | null;
+  };
   successMessage?: string | null;
   /**
    * Shown under the Send button, followed by a link to the privacy policy.
    */
   privacyNote?: string | null;
+  backdrop?: {
+    /**
+     * Best at least 1600 pixels wide. Remove it to go back to the original background.
+     */
+    photo?: (number | null) | Media;
+    /**
+     * 0% shows the photo fully; 95% almost hides it. Around 85% keeps the text easy to read on most photos.
+     */
+    fade?: number | null;
+    area?: ('page' | 'top') | null;
+    look?: ('theme' | 'dark') | null;
+    /**
+     * Instead of a photo. A light colour shows in the light theme only. A dark colour shows in both themes, with white text.
+     */
+    colour?: string | null;
+  };
+  textStyles?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  search?: {
+    /**
+     * When empty: “Contact”.
+     */
+    title?: string | null;
+    /**
+     * One or two sentences. When empty, the website writes one.
+     */
+    description?: string | null;
+  };
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -806,6 +1027,7 @@ export interface PrivacyPage {
    * Shown under the headline. Change it whenever the policy changes.
    */
   lastUpdated: string;
+  updatedWords?: string | null;
   body: {
     root: {
       type: string;
@@ -820,6 +1042,41 @@ export interface PrivacyPage {
       version: number;
     };
     [k: string]: unknown;
+  };
+  backdrop?: {
+    /**
+     * Best at least 1600 pixels wide. Remove it to go back to the original background.
+     */
+    photo?: (number | null) | Media;
+    /**
+     * 0% shows the photo fully; 95% almost hides it. Around 85% keeps the text easy to read on most photos.
+     */
+    fade?: number | null;
+    area?: ('page' | 'top') | null;
+    look?: ('theme' | 'dark') | null;
+    /**
+     * Instead of a photo. A light colour shows in the light theme only. A dark colour shows in both themes, with white text.
+     */
+    colour?: string | null;
+  };
+  textStyles?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  search?: {
+    /**
+     * When empty: “Privacy policy”.
+     */
+    title?: string | null;
+    /**
+     * One or two sentences. When empty, the website writes one.
+     */
+    description?: string | null;
   };
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
@@ -860,6 +1117,21 @@ export interface Navigation {
       }[]
     | null;
   copyright?: string | null;
+  contactTitle?: string | null;
+  officesLink?: string | null;
+  /**
+   * In the footer and under the contact form.
+   */
+  privacyLink?: string | null;
+  textStyles?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -877,6 +1149,21 @@ export interface SiteSetting {
   shareImage?: (number | null) | Media;
   alertEmail?: string | null;
   foundingYear?: number | null;
+  textStyles?:
+    | {
+        [k: string]: unknown;
+      }
+    | unknown[]
+    | string
+    | number
+    | boolean
+    | null;
+  notFound?: {
+    eyebrow?: string | null;
+    headline?: string | null;
+    text?: string | null;
+    button?: string | null;
+  };
   _status?: ('draft' | 'published') | null;
   updatedAt?: string | null;
   createdAt?: string | null;
@@ -906,6 +1193,7 @@ export interface HeroSelect<T extends boolean = true> {
         label?: T;
         href?: T;
       };
+  textStyles?: T;
   _status?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -924,6 +1212,7 @@ export interface HomeFactsSelect<T extends boolean = true> {
         label?: T;
         id?: T;
       };
+  textStyles?: T;
   _status?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -963,6 +1252,51 @@ export interface AboutPageSelect<T extends boolean = true> {
         text?: T;
         id?: T;
       };
+  backdrop?:
+    | T
+    | {
+        photo?: T;
+        fade?: T;
+        area?: T;
+        look?: T;
+        colour?: T;
+      };
+  textStyles?: T;
+  search?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+      };
+  _status?: T;
+  updatedAt?: T;
+  createdAt?: T;
+  globalType?: T;
+}
+/**
+ * This interface was referenced by `Config`'s JSON-Schema
+ * via the `definition` "sectorsPage_select".
+ */
+export interface SectorsPageSelect<T extends boolean = true> {
+  eyebrow?: T;
+  headline?: T;
+  text?: T;
+  backdrop?:
+    | T
+    | {
+        photo?: T;
+        fade?: T;
+        area?: T;
+        look?: T;
+        colour?: T;
+      };
+  textStyles?: T;
+  search?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+      };
   _status?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -973,13 +1307,6 @@ export interface AboutPageSelect<T extends boolean = true> {
  * via the `definition` "portfolioPage_select".
  */
 export interface PortfolioPageSelect<T extends boolean = true> {
-  sectors?:
-    | T
-    | {
-        eyebrow?: T;
-        headline?: T;
-        text?: T;
-      };
   portfolio?:
     | T
     | {
@@ -998,6 +1325,24 @@ export interface PortfolioPageSelect<T extends boolean = true> {
               href?: T;
             };
       };
+  groupWord?: T;
+  partnerWord?: T;
+  backdrop?:
+    | T
+    | {
+        photo?: T;
+        fade?: T;
+        area?: T;
+        look?: T;
+        colour?: T;
+      };
+  textStyles?: T;
+  search?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+      };
   _status?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1012,8 +1357,27 @@ export interface MediaPageSelect<T extends boolean = true> {
   headline?: T;
   featuredVideo?: T;
   featuredPoster?: T;
+  featuredLabel?: T;
   featuredTitle?: T;
+  comingSoon?: T;
   galleryTitle?: T;
+  emptyGallery?: T;
+  backdrop?:
+    | T
+    | {
+        photo?: T;
+        fade?: T;
+        area?: T;
+        look?: T;
+        colour?: T;
+      };
+  textStyles?: T;
+  search?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+      };
   _status?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1026,9 +1390,38 @@ export interface MediaPageSelect<T extends boolean = true> {
 export interface ContactPageSelect<T extends boolean = true> {
   eyebrow?: T;
   headline?: T;
+  timeNote?: T;
   formTitle?: T;
+  formWords?:
+    | T
+    | {
+        name?: T;
+        email?: T;
+        phone?: T;
+        subject?: T;
+        message?: T;
+        optional?: T;
+        button?: T;
+        sending?: T;
+      };
   successMessage?: T;
   privacyNote?: T;
+  backdrop?:
+    | T
+    | {
+        photo?: T;
+        fade?: T;
+        area?: T;
+        look?: T;
+        colour?: T;
+      };
+  textStyles?: T;
+  search?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+      };
   _status?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1041,7 +1434,24 @@ export interface ContactPageSelect<T extends boolean = true> {
 export interface PrivacyPageSelect<T extends boolean = true> {
   headline?: T;
   lastUpdated?: T;
+  updatedWords?: T;
   body?: T;
+  backdrop?:
+    | T
+    | {
+        photo?: T;
+        fade?: T;
+        area?: T;
+        look?: T;
+        colour?: T;
+      };
+  textStyles?: T;
+  search?:
+    | T
+    | {
+        title?: T;
+        description?: T;
+      };
   _status?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1080,6 +1490,10 @@ export interface NavigationSelect<T extends boolean = true> {
         id?: T;
       };
   copyright?: T;
+  contactTitle?: T;
+  officesLink?: T;
+  privacyLink?: T;
+  textStyles?: T;
   _status?: T;
   updatedAt?: T;
   createdAt?: T;
@@ -1097,6 +1511,15 @@ export interface SiteSettingsSelect<T extends boolean = true> {
   shareImage?: T;
   alertEmail?: T;
   foundingYear?: T;
+  textStyles?: T;
+  notFound?:
+    | T
+    | {
+        eyebrow?: T;
+        headline?: T;
+        text?: T;
+        button?: T;
+      };
   _status?: T;
   updatedAt?: T;
   createdAt?: T;

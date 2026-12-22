@@ -18,6 +18,10 @@ All phases below are complete. What was checked:
 - On the production build: a draft save leaves the public page alone; publishing the hero or an office updates the page at once.
 - On PostgreSQL 17: both migrations (initial, then the privacy page) apply on a fresh database and as an upgrade, the seed runs, and every page renders. Public pages set no cookies.
 
+Added on 22 December 2026: a light and dark theme for the website, the emblem as browser and phone icon, and the site's own page for addresses that do not exist (visitors were getting Next's plain default). Checked in Google Chrome on every page in both themes: the light design is unchanged apart from the switch, all text on plain backgrounds has readable contrast, there is no flash of the wrong theme, and printing uses the light colours.
+
+Also added on 22 December 2026: sectors and portfolio on separate pages, and a look of its own for every page. In the admin portal each page has a background (photo or colour), and a font, size, weight and colour for each kind of text, for buttons, cards and other parts, with settings for the whole website behind them. Words that were fixed in the code (form labels, footer links, the "Page not found" page) can be edited too. Checked in Google Chrome in both themes, on computer and phone sizes: nothing changes until something is set, every setting changes only its own text, words stay readable on every colour tried, and the largest size in two wide fonts fits from 320 to 1440 px. The migration was tested on PostgreSQL 17 as an upgrade with content and on an empty database. Not yet checked in Safari or on real phones.
+
 Hosting: a Hostinger VPS (KVM 2 recommended), set up by the scripts in `deploy/` and the guide in `docs/DEPLOY_HOSTINGER.md`. The release process (first deploy with seed, later deploys, pruning, rollback, automatic recovery from a release that will not start, backup and restore) was rehearsed against PostgreSQL. The server-setup scripts have not yet run on a real server.
 
 Still to do before launch: buy the VPS, run the setup, set up the sending mailbox, confirm image rights (NASA imagery, photos), and point the domain.
@@ -28,7 +32,7 @@ The project is complete when all of the following are true:
 
 1. `npm run build` succeeds with no type errors.
 2. A fresh install runs with `npm run seed` and shows the full site with Stream Holding's real content.
-3. All five public pages render on desktop and phone widths: Home, About, Portfolio, Media, Contact.
+3. All six public pages render on desktop and phone widths: Home, About, Sectors, Portfolio, Media, Contact.
 4. The owner can sign in to `/admin` and, without a developer:
    - change the hero headline, text, buttons and background (3D Earth, video, photo or plain colour), with a live preview, and publish it;
    - upload photos and videos to the media library and use them in the hero and the Media page gallery;
@@ -54,7 +58,7 @@ The project is complete when all of the following are true:
 | Live preview | `@payloadcms/live-preview-react` | Draft changes render in the admin's preview pane |
 | 3D Earth | Plain WebGL client component | NASA maps in `public/earth/`, still image fallback |
 | Styling | One hand-written stylesheet with custom properties | No UI framework; matches the design tokens |
-| Fonts | Inter and Space Grotesk via `next/font/google` | Self-hosted at build time |
+| Fonts | Inter and Space Grotesk via `next/font/google`, and 12 more to choose from in the admin portal | Self-hosted at build time; browsers download only the ones in use |
 
 ## 3. Code structure
 
@@ -66,7 +70,7 @@ src/
     sitemap.ts, robots.ts
   access/                role checks shared by collections and globals
   collections/           Users, Media, Sectors, Companies, Offices, Messages
-  globals/               Hero, HomeFacts, AboutPage, PortfolioPage, MediaPage, ContactPage, Navigation, SiteSettings
+  globals/               Hero, HomeFacts, AboutPage, SectorsPage, PortfolioPage, MediaPage, ContactPage, PrivacyPage, Navigation, SiteSettings
   components/            site components (SiteHeader, Footer, Hero, EarthGlobe, OfficeChips, Gallery, ContactForm, ...)
   admin/                 admin portal customisations (logo, icon, dashboard panel)
   hooks/                 publish rule and page refresh on publish
@@ -87,12 +91,19 @@ docs/                    this plan
 | Hero | background (earth, video, photo, colour), video (media), photo (media), darkness 0 to 80, eyebrow, headline, text, primary button (label, link), secondary button (label, link), show office clocks |
 | Home facts | four facts, each a value, a unit and a label |
 | About page | eyebrow, headline, paragraphs, photo, highlight figure and label, vision, mission, values |
-| Portfolio page | sectors intro (eyebrow, headline, text), portfolio intro (eyebrow, headline), call-to-action title, text and button |
-| Media page | headline, featured video (media), featured video title, gallery title |
-| Contact page | eyebrow, headline, form title, success message, note under the form |
-| Privacy policy page | headline, last updated date, policy text (rich text: headings, lists, bold, italic, web and email links) |
-| Navigation | menu links (label, link), call-to-action button, footer blurb, footer link groups, copyright line |
-| Site settings | site name, logo, default meta title and description, share image, contact email for form alerts |
+| Sectors page | eyebrow, headline, introduction |
+| Portfolio page | eyebrow, headline, call-to-action title, text and button, words for companies without a website |
+| Media page | eyebrow, headline, film (media), film photo, label and title, words for no film and an empty gallery, gallery title |
+| Contact page | eyebrow, headline, form title, form labels and button, success message, note under the form |
+| Privacy policy page | headline, last updated words and date, policy text (rich text: headings, lists, bold, italic, web and email links) |
+| Navigation | menu links (label, link), call-to-action button, footer blurb, footer link groups, contact column words, copyright line |
+| Site settings | site name, logo, default meta title and description, share image, contact email for form alerts, words on the "Page not found" page |
+
+The About, Sectors, Portfolio, Media, Contact and Privacy pages also have:
+
+- **backdrop:** photo (media), fade 0 to 95, area (whole page or top), look (follow the theme or always dark), or a background colour;
+- **textStyles:** one JSON field with the fonts, sizes, weights and colours that differ from the original design (see `src/lib/textStyles.ts`). Hero, Home facts, Navigation and Site settings have it too; the one in Site settings applies to the whole website;
+- **search:** page title and description for search engines.
 
 ### Collections
 
@@ -126,7 +137,8 @@ Publishing is enforced in a `beforeChange` hook: a document saved with `_status:
 | --- | --- | --- |
 | `/` | Hero (Earth, video, photo or colour background; office clocks), key facts | Hero uses live preview in the admin |
 | `/about` | Story, photo with 3D tilt, figures, vision, mission, values | |
-| `/portfolio` | Sectors (`#sectors`), group companies and partners (`#portfolio`), call to action | Keeps the old `/portfolio/` address |
+| `/sectors` | Sectors | Saved links to `/portfolio#sectors` open this page |
+| `/portfolio` | Group companies and partners, call to action | Keeps the old `/portfolio/` address |
 | `/media` | Featured video, photo gallery from media marked "show in gallery" | |
 | `/contact` | Offices (`#offices`), contact form (`#message`) | Server action writes to Messages |
 | `/privacy` | Privacy policy | Linked from the footer and the contact form; starter text seeded, to be checked by the client |
@@ -139,7 +151,7 @@ Every page is responsive: one column on phones. The header collapses to a menu b
 - Branding: Stream Holding logo on the login screen and sidebar, brand colours, "Stream Holding admin" page titles.
 - Dashboard panel: hero status (live or unpublished changes), quick links (edit hero, upload media, offices, messages), count of new messages.
 - Hero editor: Payload's global editor with live preview of the Home page at desktop and phone sizes.
-- Navigation groups: Website (Hero, Home facts, About, Portfolio, Media, Contact pages), Content (Sectors, Companies, Offices), Library (Media), Inbox (Messages), Settings (Navigation, Site settings, Users).
+- Navigation groups: Website (Hero, Home facts, About, Sectors, Portfolio, Media, Contact and Privacy pages), Content (Sectors, Companies, Offices), Library (Media), Inbox (Messages), Settings (Navigation, Site settings, Users).
 - Versions: up to 50 versions per global and per document, restore from the Versions tab.
 
 ## 8. Phases and tasks

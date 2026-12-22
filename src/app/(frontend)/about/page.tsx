@@ -3,11 +3,13 @@ import type { Metadata } from 'next'
 
 import { CmsImage } from '@/components/CmsImage'
 import { pillarIcon, ShieldIcon } from '@/components/Icons'
+import { PageFrame } from '@/components/PageFrame'
 import { asMedia, loadGlobal } from '@/lib/data'
+import { pageMetadata } from '@/lib/metadata'
 
 export async function generateMetadata(): Promise<Metadata> {
   const about = await loadGlobal('aboutPage')
-  return { title: 'About us', description: about.paragraphs?.[0]?.text?.slice(0, 160) }
+  return pageMetadata(about.search, { title: 'About us', description: about.paragraphs?.[0]?.text?.slice(0, 160) })
 }
 
 export default async function AboutPage() {
@@ -15,7 +17,7 @@ export default async function AboutPage() {
   const photo = asMedia(about.photo)
 
   return (
-    <>
+    <PageFrame name="about" backdrop={about.backdrop} textStyles={about.textStyles}>
       <section className="page-section">
         <div className="wrap about-intro">
           <div className="about-copy">
@@ -37,7 +39,7 @@ export default async function AboutPage() {
               </div>
             ) : null}
             {about.badge?.title ? (
-              <div className="tilt-badge">
+              <div className="tilt-badge surface">
                 <ShieldIcon size={28} />
                 <div>
                   <strong>{about.badge.title}</strong>
@@ -55,7 +57,7 @@ export default async function AboutPage() {
             {about.pillars.map((p) => {
               const Icon = pillarIcon(p.icon)
               return (
-                <article key={p.id ?? p.title} className="pillar">
+                <article key={p.id ?? p.title} className="pillar surface">
                   <Icon size={34} />
                   <h2>{p.title}</h2>
                   <p>{p.text}</p>
@@ -65,6 +67,6 @@ export default async function AboutPage() {
           </div>
         </section>
       ) : null}
-    </>
+    </PageFrame>
   )
 }

@@ -1,6 +1,6 @@
 # Stream Holding website and admin portal
 
-The public website for Stream Holding (Home, About, Portfolio, Media, Contact, Privacy policy) and the admin portal the owner uses to change it: hero background (3D Earth, video, photo or colour), page text, photos and videos, sectors, companies, offices, menu, settings, users, and contact form messages.
+The public website for Stream Holding (Home, About, Sectors, Portfolio, Media, Contact, Privacy policy) and the admin portal the owner uses to change it: hero background (3D Earth, video, photo or colour), the text, background, fonts, text sizes and colours of every page, photos and videos, sectors, companies, offices, menu, settings, users, and contact form messages.
 
 - **Website:** Next.js 16 (App Router) and React 19
 - **Admin portal and content API:** Payload CMS 3.97, served by the same app at `/admin`
@@ -42,8 +42,8 @@ npm 11 may warn that it skipped esbuild's install script. That is fine: nothing 
 | `npm run build` | Production build (reads the database to pre-render the pages) |
 | `npm run build:prod` | Applies database migrations, then builds. Use this on production (PostgreSQL) |
 | `npm start` | Serves the production build on port 3000 |
-| `npm run test` | Integration tests (roles, publishing, privacy, delete protection, contact form checks) |
-| `npm run test:e2e` | Browser tests with Playwright (run `npx playwright install chromium` once first) |
+| `npm run test` | Integration tests (roles, publishing, privacy, delete protection, contact form checks, theme, page design). They use their own database |
+| `npm run test:e2e` | Browser tests with Playwright. Run `npx playwright install chromium` once first, or use an installed Google Chrome: `PLAYWRIGHT_CHANNEL=chrome npm run test:e2e` |
 | `npm run lint`, `npm run typecheck` | Code checks |
 | `npm run generate:types` | Rewrites `src/payload-types.ts` after a change to collections or globals |
 | `npm run generate:importmap` | Rewrites the admin import map after adding admin components |
@@ -51,11 +51,33 @@ npm 11 may warn that it skipped esbuild's install script. That is fine: nothing 
 
 ## How content reaches the website
 
-- Every page global (hero, key facts, About, Portfolio, Media, Contact, menu and footer, site settings) and every sector, company and office has **drafts and versions**. Edits save as drafts; visitors only ever see the published version. Up to 50 versions are kept and any can be restored.
+- Every page global (hero, key facts, About, Sectors, Portfolio, Media, Contact, privacy policy, menu and footer, site settings) and every sector, company and office has **drafts and versions**. Edits save as drafts; visitors only ever see the published version. Up to 50 versions are kept and any can be restored.
 - **Publishing rights:** owners publish; editors publish only if "Can publish" is ticked on their account; viewers only read. This is enforced on the server in `src/hooks/publishRule.ts`, not just hidden in the interface.
 - **Live preview:** the editor's eye button shows the real website beside the form, with the draft applied, at desktop, tablet and phone sizes. It runs through `/next/preview`, which needs a signed-in user and `PREVIEW_SECRET`.
-- **Caching:** the five pages are built once and served from cache. When something is published, uploaded or deleted, `src/hooks/revalidate.ts` refreshes them at once. They also refresh every hour as a safety net. Saving a draft never touches the public pages.
+- **Caching:** the pages are built once and served from cache. When something is published, uploaded or deleted, `src/hooks/revalidate.ts` refreshes them at once. They also refresh every hour as a safety net. Saving a draft never touches the public pages.
 - **Contact form:** a server action (`src/app/(frontend)/contact/actions.ts`) checks the fields, drops bots through a hidden field, limits each address to 5 messages per 10 minutes, saves the message to the Inbox and emails an alert to the address in Site settings (or `CONTACT_ALERT_EMAIL`). Without SMTP settings the alert is written to the server log.
+
+## Light and dark theme
+
+The switch is in the website's header. Everyone starts in the light theme, whatever their device is set to. A visitor's choice is remembered in their own browser (`localStorage`) and never sent to the server, so pages stay cached.
+
+- `src/lib/theme.ts` has the logic, including the small script in `<head>` that sets the theme before the page is drawn, so it never flashes the wrong colours.
+- `styles.css` names every themed colour at the top, once for light and once for dark. Use those names in new styles (`--surface`, `--ink`, `--accent`) instead of fixed colours, and they work in both.
+- Logos are drawn in dark ink, so in the dark theme they sit on a white plate.
+- Pages always print in the light colours.
+- The admin portal is separate: each user picks its theme on their account page.
+
+## The look of each page
+
+Every page has a background and its own fonts, text sizes, weights and colours in the admin portal, on top of settings for the whole website. Nothing is stored for a page that keeps the original design.
+
+- `src/lib/textStyles.ts` lists the fonts, and the texts and parts of each page. It checks what was saved (unknown keys, odd values and anything that is not a `#rrggbb` colour are dropped) and writes the rest as CSS variables such as `--headline-size`. It also picks readable word colours for the background someone chose.
+- `src/components/PageFrame.tsx` wraps each page. It draws the background and puts those variables on `.page-<name>`, so one page's settings never reach another.
+- `styles.css` draws every text from its variables and falls back to the original design: `font-size: calc(46px * min(var(--headline-size, 1), var(--cap)))`. `--cap` stops very large sizes on phones.
+- `src/globals/design.ts` adds the tabs to each page's settings, and `src/admin/TextStylesField.tsx` is the panel for them.
+- `src/lib/fonts.ts` loads the fonts at build time and serves them from our own server. Browsers download only the ones a page uses.
+
+**To make a new text or part adjustable,** add it to `PAGE_TEXTS` or `PAGE_PARTS` in `textStyles.ts` and use its variables in `styles.css`. No database change is needed. The tests fail if one is missing: `npm test` compares the two files, and `npm run test:e2e` tries every setting on its page.
 
 ## Project structure
 
@@ -64,17 +86,18 @@ src/
   app/(frontend)/      website: layout, pages, styles, contact action, preview routes
   app/(payload)/       admin portal and API routes (generated by Payload; do not edit)
   app/sitemap.ts, robots.ts
+  app/favicon.ico, icon.png, apple-icon.png   browser tab and phone icons (website and admin portal)
   access/              role checks
   collections/         Users, Media, Sectors, Companies, Offices, Messages
-  globals/             Hero, Home facts, About, Portfolio, Media and Contact pages, Navigation, Site settings
+  globals/             Hero, Home facts, About, Sectors, Portfolio, Media, Contact and Privacy pages, Navigation, Site settings
   hooks/               publish rule and page refresh
   components/          website components (header, footer, hero, Earth, gallery, contact form, ...)
-  admin/               admin branding and dashboard panel
-  lib/                 data loading, contact form checks, helpers
+  admin/               admin branding, dashboard panel, controls for fonts, sizes and colours
+  lib/                 data loading, page design, theme, contact form checks, helpers
   migrations/          PostgreSQL migrations
   seed/                seed script and images
   payload.config.ts
-public/brand/          logo and icon for the admin portal
+public/brand/          logo for the admin portal
 public/earth/          3D Earth maps and still image
 tests/                 integration (Vitest) and browser (Playwright) tests
 deploy/                Hostinger VPS setup, deploy, rollback and backup scripts
@@ -152,7 +175,7 @@ Use S3 for uploads with Docker: files written inside a container are lost when i
 
 ## Security notes
 
-- Sign-ins last 8 hours. Five wrong passwords lock the account for 15 minutes.
+- Sign-ins end 24 hours after signing in, even for someone who is active (`src/hooks/sessionLimit.ts`). Five wrong passwords lock the account for 15 minutes.
 - Only owners manage users and site settings and delete content. A file the website is using cannot be deleted.
 - Draft preview needs a signed-in user and the preview secret. Drafts, versions and messages are never readable without signing in.
 - The contact form cannot write to the database directly through the API; only the website's server action can.

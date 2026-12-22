@@ -1,3 +1,4 @@
+import { textStylesTab } from './design'
 import { eyebrowField, linkGroup, pageGlobal } from './shared'
 
 export const Hero = pageGlobal({
@@ -72,6 +73,7 @@ export const Hero = pageGlobal({
             linkGroup('secondaryButton', 'Second button'),
           ],
         },
+        textStylesTab('home'),
       ],
     },
   ],

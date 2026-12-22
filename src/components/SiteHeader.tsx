@@ -5,6 +5,7 @@ import Link from 'next/link'
 import { usePathname } from 'next/navigation'
 
 import { CloseIcon, MenuIcon } from './Icons'
+import { ThemeToggle } from './ThemeToggle'
 
 type NavLink = { label: string; href: string }
 
@@ -13,10 +14,12 @@ type Props = {
   cta?: NavLink | null
   logoUrl?: string | null
   siteName: string
+  /** The menu bar has a dark colour of its own, from the admin portal. */
+  dark?: boolean
 }
 
-/** Floating white bar over the Home hero; a solid bar on other pages. Collapses to a menu button on small screens. */
-export const SiteHeader = ({ links, cta, logoUrl, siteName }: Props) => {
+/** Floating bar over the Home hero; a solid bar on other pages. Collapses to a menu button on small screens. */
+export const SiteHeader = ({ links, cta, logoUrl, siteName, dark }: Props) => {
   const pathname = usePathname()
   // The menu remembers the page it was opened on, so it closes itself when the page changes.
   const [openOn, setOpenOn] = useState<string | null>(null)
@@ -41,7 +44,7 @@ export const SiteHeader = ({ links, cta, logoUrl, siteName }: Props) => {
   }
 
   return (
-    <header className={`site-header ${overlay ? 'overlay' : 'solid'}`}>
+    <header className={`site-header ${overlay ? 'overlay' : 'solid'}${dark ? ' on-dark' : ''}`}>
       <div className="header-bar">
         <Link href="/" className="brand" aria-label={`${siteName} home`}>
           {logoUrl ? (
@@ -51,22 +54,27 @@ export const SiteHeader = ({ links, cta, logoUrl, siteName }: Props) => {
             <span className="brand-text">{siteName}</span>
           )}
         </Link>
-        <button
-          type="button"
-          className="menu-btn"
-          aria-expanded={open}
-          aria-controls="site-nav"
-          aria-label={open ? 'Close menu' : 'Open menu'}
-          onClick={() => setOpen((v) => !v)}
-        >
-          {open ? <CloseIcon /> : <MenuIcon />}
-        </button>
+        {/* Small screens: the theme switch and the menu button. Wide screens show the switch in the menu itself. */}
+        <div className="header-tools">
+          <ThemeToggle />
+          <button
+            type="button"
+            className="tool-btn"
+            aria-expanded={open}
+            aria-controls="site-nav"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            onClick={() => setOpen((v) => !v)}
+          >
+            {open ? <CloseIcon /> : <MenuIcon />}
+          </button>
+        </div>
         <nav id="site-nav" className={`nav${open ? ' open' : ''}`} aria-label="Main">
           {links.map((l) => (
             <Link key={`${l.label}-${l.href}`} href={l.href} aria-current={current(l.href) ? 'page' : undefined} onClick={() => setOpen(false)}>
               {l.label}
             </Link>
           ))}
+          <ThemeToggle />
           {cta?.label && cta.href ? (
             <Link href={cta.href} className="btn btn-dark nav-cta" onClick={() => setOpen(false)}>
               {cta.label}

@@ -11,6 +11,7 @@ import {
   lexicalEditor,
 } from '@payloadcms/richtext-lexical'
 
+import { pageTabs } from './design'
 import { pageGlobal } from './shared'
 
 /** What the policy text can contain: paragraphs, two heading sizes, bold, italic, lists, and links. */
@@ -35,7 +36,7 @@ export const PrivacyPage = pageGlobal({
     description:
       'Linked from the footer and under the contact form. The first text was written from how the website works; have changes checked before publishing.',
   },
-  fields: [
+  fields: pageTabs('privacy', 'Privacy policy', [
     { name: 'headline', type: 'text', required: true, defaultValue: 'Privacy policy' },
     {
       name: 'lastUpdated',
@@ -47,6 +48,7 @@ export const PrivacyPage = pageGlobal({
         description: 'Shown under the headline. Change it whenever the policy changes.',
       },
     },
+    { name: 'updatedWords', type: 'text', label: 'Words before the date', defaultValue: 'Last updated' },
     {
       name: 'body',
       label: 'Policy text',
@@ -54,5 +56,5 @@ export const PrivacyPage = pageGlobal({
       required: true,
       editor: lexicalEditor({ features: policyFeatures }),
     },
-  ],
+  ]),
 })

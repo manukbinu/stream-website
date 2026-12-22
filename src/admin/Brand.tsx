@@ -22,5 +22,5 @@ export const Logo = () => (
 /** Small mark for the admin navigation. */
 export const Icon = () => (
   // eslint-disable-next-line @next/next/no-img-element
-  <img src="/brand/icon.png" alt="Stream Holding" width={28} height={28} style={{ display: 'block', borderRadius: '50%' }} />
+  <img src="/icon.png" alt="Stream Holding" width={28} height={28} style={{ display: 'block', borderRadius: '50%' }} />
 )

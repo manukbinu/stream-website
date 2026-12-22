@@ -12,19 +12,20 @@ type Props = {
   media: Media | null | undefined
   sizes: string
   fill?: boolean
-  priority?: boolean
+  /** Load it first: for a photo at the top of a page. */
+  preload?: boolean
   className?: string
   alt?: string
 }
 
 /** An uploaded photo, responsive and cropped around its focal point. Renders nothing for videos or missing files. */
-export const CmsImage = ({ media, sizes, fill, priority, className, alt }: Props) => {
+export const CmsImage = ({ media, sizes, fill, preload, className, alt }: Props) => {
   if (!media?.url || !media.mimeType?.startsWith('image/')) return null
   const text = alt ?? media.alt ?? ''
   const common = {
     src: mediaSrc(media.url),
     sizes,
-    priority,
+    preload,
     className,
     style: { objectFit: 'cover' as const, objectPosition: focalPosition(media) },
   }

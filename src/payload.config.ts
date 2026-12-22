@@ -15,7 +15,7 @@ import { Companies } from './collections/Companies'
 import { Offices } from './collections/Offices'
 import { Messages } from './collections/Messages'
 import { Hero } from './globals/Hero'
-import { AboutPage, ContactPage, HomeFacts, MediaPage, Navigation, PortfolioPage, SiteSettings } from './globals/Pages'
+import { AboutPage, ContactPage, HomeFacts, MediaPage, Navigation, PortfolioPage, SectorsPage, SiteSettings } from './globals/Pages'
 import { PrivacyPage } from './globals/Privacy'
 
 const filename = fileURLToPath(import.meta.url)
@@ -41,8 +41,10 @@ const PREVIEW_PATHS: Record<string, string> = {
   homeFacts: '/',
   navigation: '/',
   aboutPage: '/about',
+  sectorsPage: '/sectors',
   portfolioPage: '/portfolio',
-  sectors: '/portfolio',
+  siteSettings: '/about',
+  sectors: '/sectors',
   companies: '/portfolio',
   mediaPage: '/media',
   contactPage: '/contact',
@@ -61,17 +63,18 @@ export default buildConfig({
     importMap: { baseDir: path.resolve(dirname) },
     meta: {
       titleSuffix: ' · Stream Holding admin',
-      icons: [{ rel: 'icon', type: 'image/png', url: '/brand/icon.png' }],
+      icons: [{ rel: 'icon', type: 'image/png', url: '/icon.png' }],
     },
     components: {
       graphics: {
         Logo: '@/admin/Brand#Logo',
         Icon: '@/admin/Brand#Icon',
       },
+      actions: ['@/admin/LogoutButton#LogoutButton'],
       beforeDashboard: ['@/admin/DashboardPanel#DashboardPanel'],
     },
     livePreview: {
-      globals: ['hero', 'homeFacts', 'aboutPage', 'portfolioPage', 'mediaPage', 'contactPage', 'privacyPage', 'navigation'],
+      globals: ['hero', 'homeFacts', 'aboutPage', 'sectorsPage', 'portfolioPage', 'mediaPage', 'contactPage', 'privacyPage', 'navigation', 'siteSettings'],
       collections: ['sectors', 'companies', 'offices'],
       url: ({ globalConfig, collectionConfig }) => {
         const slug = globalConfig?.slug ?? collectionConfig?.slug ?? ''
@@ -86,8 +89,21 @@ export default buildConfig({
       ],
     },
   },
+  i18n: {
+    translations: {
+      en: {
+        // Payload's own wording blames inactivity, but here a sign-in simply ends after 24 hours.
+        authentication: {
+          loggedOutInactivity: 'You have been logged out. For security, sign-ins end after 24 hours.',
+          stayLoggedIn: 'Keep working for now',
+          youAreInactive:
+            'You signed in 24 hours ago, so you will be logged out in less than a minute. Save your work now, then sign in again.',
+        },
+      },
+    },
+  },
   collections: [Users, Media, Sectors, Companies, Offices, Messages],
-  globals: [Hero, HomeFacts, AboutPage, PortfolioPage, MediaPage, ContactPage, PrivacyPage, Navigation, SiteSettings],
+  globals: [Hero, HomeFacts, AboutPage, SectorsPage, PortfolioPage, MediaPage, ContactPage, PrivacyPage, Navigation, SiteSettings],
   db: database(),
   sharp,
   upload: { limits: { fileSize: 60 * 1024 * 1024 } },

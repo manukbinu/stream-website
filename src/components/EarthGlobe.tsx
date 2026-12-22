@@ -312,7 +312,7 @@ export const EarthGlobe = ({ markers }: { markers: Marker[] }) => {
     <div className="globe-box">
       <div className="globe-vignette" aria-hidden="true" />
       <div ref={stillRef} className="globe-still" aria-hidden="true">
-        <Image src="/earth/still.png" alt="" fill priority sizes="(min-width: 1100px) 720px, 92vw" />
+        <Image src="/earth/still.png" alt="" fill preload sizes="(min-width: 1100px) 720px, 92vw" />
       </div>
       <canvas ref={canvasRef} className="globe-canvas" aria-hidden="true" />
     </div>

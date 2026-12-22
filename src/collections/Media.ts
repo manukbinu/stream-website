@@ -8,6 +8,16 @@ import { refreshOnChange, refreshOnDelete } from '@/hooks/revalidate'
 const idOf = (v: unknown): number | string | undefined =>
   v && typeof v === 'object' && 'id' in v ? (v as { id: number | string }).id : (v as number | string | undefined)
 
+/** The pages with a background of their own. */
+const PAGES = {
+  aboutPage: 'About page',
+  sectorsPage: 'Sectors page',
+  portfolioPage: 'Portfolio page',
+  mediaPage: 'Media page',
+  contactPage: 'Contact page',
+  privacyPage: 'Privacy policy page',
+} as const
+
 /** Lists every place on the site that uses a file, so it cannot be deleted by accident. */
 export const findUsage = async (payload: Payload, id: number | string): Promise<string[]> => {
   const used: string[] = []
@@ -16,10 +26,16 @@ export const findUsage = async (payload: Payload, id: number | string): Promise<
     const hero = await payload.findGlobal({ slug: 'hero', depth: 0, draft, overrideAccess: true })
     if (same(hero.photo) || same(hero.video)) used.push(draft ? 'Home hero (draft)' : 'Home hero')
   }
-  const about = await payload.findGlobal({ slug: 'aboutPage', depth: 0, draft: true, overrideAccess: true })
-  if (same(about.photo)) used.push('About page')
-  const media = await payload.findGlobal({ slug: 'mediaPage', depth: 0, draft: true, overrideAccess: true })
-  if (same(media.featuredVideo) || same(media.featuredPoster)) used.push('Media page')
+  for (const draft of [false, true]) {
+    const load = <S extends keyof typeof PAGES>(slug: S) => payload.findGlobal({ slug, depth: 0, draft, overrideAccess: true })
+    const about = await load('aboutPage')
+    if (same(about.photo)) used.push(PAGES.aboutPage)
+    const media = await load('mediaPage')
+    if (same(media.featuredVideo) || same(media.featuredPoster)) used.push(PAGES.mediaPage)
+    for (const slug of Object.keys(PAGES) as (keyof typeof PAGES)[]) {
+      if (same((await load(slug)).backdrop?.photo)) used.push(`${PAGES[slug]} background`)
+    }
+  }
   const settings = await payload.findGlobal({ slug: 'siteSettings', depth: 0, overrideAccess: true })
   if (same(settings.logo) || same(settings.shareImage)) used.push('Site settings')
   const sectors = await payload.count({ collection: 'sectors', where: { photo: { equals: id } }, overrideAccess: true })

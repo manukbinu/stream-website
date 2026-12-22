@@ -3,11 +3,13 @@ import type { Metadata } from 'next'
 import { notFound } from 'next/navigation'
 import { LinkJSXConverter, RichText, type JSXConvertersFunction } from '@payloadcms/richtext-lexical/react'
 
+import { PageFrame } from '@/components/PageFrame'
 import { loadGlobal } from '@/lib/data'
+import { pageMetadata } from '@/lib/metadata'
 
-export const metadata: Metadata = {
-  title: 'Privacy policy',
-  description: 'How the Stream Holding website handles personal information.',
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await loadGlobal('privacyPage')
+  return pageMetadata(page.search, { title: 'Privacy policy', description: 'How the Stream Holding website handles personal information.' })
 }
 
 // The editor only allows web, email and phone links; anything else falls back to the home page.
@@ -24,12 +26,18 @@ export default async function PrivacyPolicyPage() {
   if (!page.body) notFound()
 
   return (
-    <article className="page-section">
-      <div className="wrap policy">
-        <h1 className="section-title">{page.headline}</h1>
-        {page.lastUpdated ? <p className="policy-updated">Last updated {formatDate(page.lastUpdated)}</p> : null}
-        <RichText data={page.body} converters={converters} className="prose" />
-      </div>
-    </article>
+    <PageFrame name="privacy" backdrop={page.backdrop} textStyles={page.textStyles}>
+      <article className="page-section">
+        <div className="wrap policy">
+          <h1 className="section-title">{page.headline}</h1>
+          {page.lastUpdated ? (
+            <p className="policy-updated">
+              {page.updatedWords} {formatDate(page.lastUpdated)}
+            </p>
+          ) : null}
+          <RichText data={page.body} converters={converters} className="prose" />
+        </div>
+      </article>
+    </PageFrame>
   )
 }

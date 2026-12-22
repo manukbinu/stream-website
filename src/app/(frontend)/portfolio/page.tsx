@@ -3,14 +3,15 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 
-import { CmsImage } from '@/components/CmsImage'
-import { ArrowIcon, sectorIcon } from '@/components/Icons'
+import { ArrowIcon } from '@/components/Icons'
+import { PageFrame } from '@/components/PageFrame'
 import { asMedia, loadGlobal, loadList } from '@/lib/data'
+import { pageMetadata } from '@/lib/metadata'
 import { mediaSrc } from '@/lib/media'
 
-export const metadata: Metadata = {
-  title: 'Sectors and portfolio',
-  description: 'The sectors Stream Holding works in and the companies in its group and partner portfolio.',
+export async function generateMetadata(): Promise<Metadata> {
+  const page = await loadGlobal('portfolioPage')
+  return pageMetadata(page.search, { title: 'Portfolio', description: 'The companies in the Stream Holding group and partner portfolio.' })
 }
 
 const hostOf = (url?: string | null) => {
@@ -23,53 +24,19 @@ const hostOf = (url?: string | null) => {
 }
 
 export default async function PortfolioPage() {
-  const [page, sectors, companies] = await Promise.all([loadGlobal('portfolioPage'), loadList('sectors'), loadList('companies')])
+  const [page, companies] = await Promise.all([loadGlobal('portfolioPage'), loadList('companies')])
   const cta = page.cta
 
   return (
-    <>
-      <section id="sectors" className="page-section sectors-band" aria-labelledby="sectors-title">
-        <div className="wrap">
-          <div className="section-head">
-            <div>
-              {page.sectors?.eyebrow ? <p className="eyebrow">{page.sectors.eyebrow}</p> : null}
-              <h1 id="sectors-title" className="section-title">
-                {page.sectors?.headline || 'Our sectors'}
-              </h1>
-            </div>
-            {page.sectors?.text ? <p className="lede">{page.sectors.text}</p> : null}
-          </div>
-          <div className="sector-cards">
-            {sectors.map((s) => {
-              const Icon = sectorIcon(s.icon)
-              const photo = asMedia(s.photo)
-              return (
-                <article key={s.id} className="sector-card">
-                  <div className="sector-media">
-                    {photo ? <CmsImage media={photo} fill sizes="(min-width: 900px) 30vw, 92vw" alt="" /> : <Icon size={56} />}
-                  </div>
-                  <div className="sector-body">
-                    <h2>
-                      <Icon size={26} />
-                      {s.name}
-                    </h2>
-                    <p>{s.description}</p>
-                  </div>
-                </article>
-              )
-            })}
-          </div>
-        </div>
-      </section>
-
+    <PageFrame name="portfolio" backdrop={page.backdrop} textStyles={page.textStyles}>
       <section id="portfolio" className="page-section" aria-labelledby="portfolio-title">
         <div className="wrap">
           <div className="section-head">
             <div>
               {page.portfolio?.eyebrow ? <p className="eyebrow">{page.portfolio.eyebrow}</p> : null}
-              <h2 id="portfolio-title" className="section-title">
+              <h1 id="portfolio-title" className="section-title">
                 {page.portfolio?.headline || 'Our portfolio'}
-              </h2>
+              </h1>
             </div>
           </div>
           <ul className="company-grid">
@@ -94,19 +61,19 @@ export default async function PortfolioPage() {
                   </div>
                   <div>
                     <p className="company-name">{c.name}</p>
-                    <p className="company-site">{host ? host : c.type === 'group' ? 'Group company' : 'Partner'}</p>
+                    <p className="company-site">{host ?? (c.type === 'group' ? page.groupWord : page.partnerWord)}</p>
                   </div>
                 </>
               )
               return (
                 <li key={c.id} style={{ display: 'contents' }}>
                   {c.website ? (
-                    <a className="company" href={c.website} target="_blank" rel="noreferrer">
+                    <a className="company surface" href={c.website} target="_blank" rel="noreferrer">
                       {body}
                       <span className="sr-only"> (opens in a new tab)</span>
                     </a>
                   ) : (
-                    <div className="company">{body}</div>
+                    <div className="company surface">{body}</div>
                   )}
                 </li>
               )
@@ -116,7 +83,7 @@ export default async function PortfolioPage() {
                 <Link href={cta.button?.href || '/contact#message'} className="cta-card">
                   <div>
                     <strong>{cta.title}</strong>
-                    {cta.text ? <p style={{ marginTop: 6, color: '#d6e2f0', fontSize: 15 }}>{cta.text}</p> : null}
+                    {cta.text ? <p>{cta.text}</p> : null}
                   </div>
                   <span>
                     {cta.button?.label || 'Get in touch'} <ArrowIcon size={18} />
@@ -127,6 +94,6 @@ export default async function PortfolioPage() {
           </ul>
         </div>
       </section>
-    </>
+    </PageFrame>
   )
 }

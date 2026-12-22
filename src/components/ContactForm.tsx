@@ -5,12 +5,15 @@ import Link from 'next/link'
 
 import { sendMessage } from '@/app/(frontend)/contact/actions'
 import type { ContactField, ContactState } from '@/lib/contact'
+import type { ContactPage } from '@/payload-types'
 
 const initial: ContactState = { status: 'idle' }
 
 type FieldProps = {
   name: ContactField
   label: string
+  /** Shown after the label of a field that may stay empty. */
+  optional?: string | null
   state: ContactState
   type?: string
   autoComplete?: string
@@ -18,7 +21,7 @@ type FieldProps = {
   multiline?: boolean
 }
 
-const Field = ({ name, label, state, type = 'text', autoComplete, required, multiline }: FieldProps) => {
+const Field = ({ name, label, optional, state, type = 'text', autoComplete, required, multiline }: FieldProps) => {
   const error = state.errors?.[name]
   const common = {
     id: `contact-${name}`,
@@ -33,7 +36,7 @@ const Field = ({ name, label, state, type = 'text', autoComplete, required, mult
     <label className="field" htmlFor={common.id}>
       <span>
         {label}
-        {required ? null : <span style={{ color: '#4a5868', fontWeight: 400 }}> (optional)</span>}
+        {required || !optional ? null : <span className="field-optional"> {optional}</span>}
       </span>
       {multiline ? <textarea {...common} rows={5} maxLength={5000} /> : <input {...common} type={type} />}
       {error ? (
@@ -45,9 +48,17 @@ const Field = ({ name, label, state, type = 'text', autoComplete, required, mult
   )
 }
 
-type FormProps = { title?: string | null; successMessage?: string | null; privacyNote?: string | null }
+type FormProps = {
+  title?: string | null
+  /** The form's own words, from the admin portal. */
+  words?: ContactPage['formWords']
+  successMessage?: string | null
+  privacyNote?: string | null
+  /** The words of the link to the privacy policy, as in the footer. */
+  privacyLink?: string | null
+}
 
-export const ContactForm = ({ title, successMessage, privacyNote }: FormProps) => {
+export const ContactForm = ({ title, words, successMessage, privacyNote, privacyLink }: FormProps) => {
   const [state, action, pending] = useActionState(sendMessage, initial)
   const formRef = useRef<HTMLFormElement>(null)
   const statusRef = useRef<HTMLParagraphElement>(null)
@@ -58,7 +69,7 @@ export const ContactForm = ({ title, successMessage, privacyNote }: FormProps) =
   }, [state])
 
   return (
-    <form ref={formRef} action={action} className="contact-form" id="message" noValidate aria-labelledby="form-title">
+    <form ref={formRef} action={action} className="contact-form surface" id="message" noValidate aria-labelledby="form-title">
       <h2 id="form-title">{title || 'Send us a message'}</h2>
       {state.status === 'ok' ? (
         <p ref={statusRef} tabIndex={-1} className="form-status ok" role="status">
@@ -70,14 +81,14 @@ export const ContactForm = ({ title, successMessage, privacyNote }: FormProps) =
         </p>
       ) : null}
       <div className="field-row">
-        <Field name="name" label="Full name" state={state} autoComplete="name" required />
-        <Field name="email" label="Email" type="email" state={state} autoComplete="email" required />
+        <Field name="name" label={words?.name || 'Full name'} state={state} autoComplete="name" required />
+        <Field name="email" label={words?.email || 'Email'} type="email" state={state} autoComplete="email" required />
       </div>
       <div className="field-row">
-        <Field name="phone" label="Phone" type="tel" state={state} autoComplete="tel" />
-        <Field name="subject" label="Subject" state={state} />
+        <Field name="phone" label={words?.phone || 'Phone'} optional={words?.optional} type="tel" state={state} autoComplete="tel" />
+        <Field name="subject" label={words?.subject || 'Subject'} optional={words?.optional} state={state} />
       </div>
-      <Field name="message" label="Message" state={state} required multiline />
+      <Field name="message" label={words?.message || 'Message'} state={state} required multiline />
       <div className="hp" aria-hidden="true">
         <label>
           Leave this empty
@@ -85,11 +96,11 @@ export const ContactForm = ({ title, successMessage, privacyNote }: FormProps) =
         </label>
       </div>
       <button type="submit" className="btn btn-primary" disabled={pending} style={{ alignSelf: 'flex-start' }}>
-        {pending ? 'Sending…' : 'Send message'}
+        {pending ? words?.sending || 'Sending…' : words?.button || 'Send message'}
       </button>
       <p className="form-note">
         {privacyNote ? `${privacyNote} ` : ''}
-        <Link href="/privacy">Privacy policy</Link>
+        <Link href="/privacy">{privacyLink || 'Privacy policy'}</Link>
       </p>
     </form>
   )

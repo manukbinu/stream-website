@@ -123,11 +123,20 @@ const run = async () => {
     },
   })
   await payload.updateGlobal({
+    slug: 'sectorsPage',
+    overrideAccess: true,
+    data: {
+      ...PUBLISHED,
+      eyebrow: 'What we do',
+      headline: 'Three sectors, one integrated group.',
+      text: 'High-quality services delivered across the industries that keep the energy sector running.',
+    },
+  })
+  await payload.updateGlobal({
     slug: 'portfolioPage',
     overrideAccess: true,
     data: {
       ...PUBLISHED,
-      sectors: { eyebrow: 'What we do', headline: 'Three sectors, one integrated group.', text: 'High-quality services delivered across the industries that keep the energy sector running.' },
       portfolio: { eyebrow: 'Portfolio', headline: 'Trusted by partners and investors worldwide.' },
       cta: { title: 'Looking for a partner in the UAE energy sector?', text: 'Talk to our team in Abu Dhabi, Seoul or Houston.', button: { label: 'Get in touch', href: '/contact#message' } },
     },
@@ -164,8 +173,8 @@ const run = async () => {
       links: [
         { label: 'Home', href: '/' },
         { label: 'About', href: '/about' },
-        { label: 'Sectors', href: '/portfolio#sectors' },
-        { label: 'Portfolio', href: '/portfolio#portfolio' },
+        { label: 'Sectors', href: '/sectors' },
+        { label: 'Portfolio', href: '/portfolio' },
         { label: 'Media', href: '/media' },
         { label: 'Offices', href: '/contact#offices' },
       ],
@@ -176,8 +185,8 @@ const run = async () => {
           title: 'Company',
           links: [
             { label: 'About us', href: '/about' },
-            { label: 'Sectors', href: '/portfolio#sectors' },
-            { label: 'Portfolio', href: '/portfolio#portfolio' },
+            { label: 'Sectors', href: '/sectors' },
+            { label: 'Portfolio', href: '/portfolio' },
             { label: 'Media', href: '/media' },
           ],
         },

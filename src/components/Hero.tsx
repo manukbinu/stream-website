@@ -49,7 +49,7 @@ export const Hero = ({ hero, facts, offices }: { hero: HeroData; facts: HomeFact
         ) : useVideo && video?.url ? (
           <HeroVideo src={mediaSrc(video.url)} type={video.mimeType} poster={mediaSrc(photo?.sizes?.hero?.url || photo?.url)} />
         ) : (
-          <CmsImage media={photo} fill priority sizes="100vw" alt="" />
+          <CmsImage media={photo} fill preload sizes="100vw" alt="" />
         )}
       </div>
       <div className="hero-scrim" style={{ opacity: Math.min(1, darkness / 45) }} />

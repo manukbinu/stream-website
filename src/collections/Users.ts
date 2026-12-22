@@ -1,6 +1,7 @@
 import type { CollectionConfig } from 'payload'
 
 import { ownerField, roleOf } from '@/access'
+import { keepSessionEnd, SESSION_SECONDS } from '@/hooks/sessionLimit'
 
 export const Users: CollectionConfig = {
   slug: 'users',
@@ -12,7 +13,7 @@ export const Users: CollectionConfig = {
     description: 'People who can sign in to the admin portal.',
   },
   auth: {
-    tokenExpiration: 60 * 60 * 8,
+    tokenExpiration: SESSION_SECONDS,
     maxLoginAttempts: 5,
     lockTime: 15 * 60 * 1000,
   },
@@ -32,6 +33,7 @@ export const Users: CollectionConfig = {
     delete: ({ req }) => roleOf(req) === 'owner',
   },
   hooks: {
+    refresh: [keepSessionEnd],
     beforeChange: [
       async ({ data, operation, req }) => {
         // The very first account becomes the owner, whatever was picked.

@@ -20,7 +20,7 @@ Stream Holding is a company based in Abu Dhabi, United Arab Emirates. Our addres
 
 **When you visit the website.** Our server keeps a technical record of each request, to keep the website secure and working. It includes your IP address, the page requested, the time and your browser type. These records are kept for about two weeks.
 
-**Cookies.** The website sets no cookies for visitors and uses no advertising or analytics tracking. Staff who sign in to manage the website receive a sign-in cookie.
+**Cookies.** The website sets no cookies for visitors and uses no advertising or analytics tracking. If you switch between the light and dark theme, your browser remembers your choice on your own device; it is not sent to us. Staff who sign in to manage the website receive a sign-in cookie.
 
 ## Why we use it
 
